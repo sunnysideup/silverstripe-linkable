@@ -4,6 +4,7 @@ namespace Sheadawson\Linkable\Models;
 
 use Embed\Adapters\Adapter;
 use Embed\Embed;
+use SilverStripe\Core\Convert;
 use SilverStripe\ORM\DataObject;
 
 /**
@@ -53,7 +54,7 @@ class EmbeddedObject extends DataObject
         return $this;
     }
 
-    public function onBeforeWrite()
+    protected function onBeforeWrite()
     {
         $changes = $this->getChangedFields();
 
@@ -93,31 +94,30 @@ class EmbeddedObject extends DataObject
         $this->Width = $info->code->width;
         $this->Height = $info->code->height;
         $this->ThumbURL = $info->image->__toString();
-        $this->Description = $info->description ? $info->description : $info->Title;
+        $this->Description = $info->description ?: $info->Title;
         $this->Type = $info->getOEmbed()->get('type');
         $embed = $info->code->html;
-        $this->EmbedHTML = $embed ? $embed : $this->EmbedHTML;
+        $this->EmbedHTML = $embed ?: $this->EmbedHTML;
     }
 
     /**
      * @return string
      */
-    public function forTemplate()
+    public function forTemplate(): string
     {
         switch ($this->Type) {
             case 'video':
             case 'rich':
                 if ($this->ExtraClass) {
-                    return "<div class='$this->ExtraClass'>$this->EmbedHTML</div>";
-                } else {
-                    return $this->EmbedHTML;
+                    return "<div class='" . Convert::raw2att($this->ExtraClass) . "'>$this->EmbedHTML</div>";
                 }
+                return $this->EmbedHTML;
                 break;
             case 'link':
-                return '<a class="' . $this->ExtraClass . '" href="' . $this->SourceURL . '">' . $this->Title . '</a>';
+                return '<a class="' . Convert::raw2att($this->ExtraClass) . '" href="' . Convert::raw2att($this->SourceURL) . '">' . Convert::raw2xml($this->Title) . '</a>';
                 break;
             case 'photo':
-                return "<img src='$this->SourceURL' width='$this->Width' height='$this->Height' class='$this->ExtraClass' />";
+                return "<img src='" . Convert::raw2att($this->SourceURL) . "' width='" . Convert::raw2att($this->Width) . "' height='" . Convert::raw2att($this->Height) . "' class='" . Convert::raw2att($this->ExtraClass) . "' />";
                 break;
         }
 
