@@ -153,6 +153,10 @@ class EmbeddedObjectField extends FormField
      */
     public function saveInto(DataObjectInterface $record)
     {
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         $val = $this->Value();
         $field = $this->getName() . 'ID';
 
@@ -173,7 +177,7 @@ class EmbeddedObjectField extends FormField
         $props = array_keys(Config::inst()->get(EmbeddedObject::class, 'db'));
 
         foreach ($props as $prop) {
-            $this->object->$prop = isset($val[strtolower($prop)]) ? $val[strtolower($prop)] : null;
+            $this->object->$prop = $val[strtolower($prop)] ?? null;
         }
 
         $this->object->write();
@@ -205,17 +209,13 @@ class EmbeddedObjectField extends FormField
                 $object->ID = -1;
 
                 return $this->FieldHolder();
-            } else {
-                $this->message = _t(
-                    'EmbeddedObjectField.ERROR', 'Could not look up provided URL: ' . Convert::raw2xml($url)
-                );
-
-                return $this->FieldHolder();
             }
-        } else {
-            $this->object = null;
-
+            $this->message = _t(
+                'EmbeddedObjectField.ERROR', 'Could not look up provided URL: ' . Convert::raw2xml($url)
+            );
             return $this->FieldHolder();
         }
+        $this->object = null;
+        return $this->FieldHolder();
     }
 }

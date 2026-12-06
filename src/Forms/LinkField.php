@@ -2,6 +2,7 @@
 
 namespace Sheadawson\Linkable\Forms;
 
+use SilverStripe\Core\Validation\ValidationException;
 use Sheadawson\Linkable\Models\Link;
 use SilverStripe\ORM\FieldType\DBHTMLText;
 use SilverStripe\View\Requirements;
@@ -10,7 +11,6 @@ use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\HiddenField;
-use SilverStripe\ORM\ValidationException;
 use SilverStripe\Control\Controller;
 use SilverStripe\Forms\TextField;
 
@@ -82,7 +82,7 @@ class LinkField extends TextField
             $link = Link::get()->byID($linkID);
         }
 
-        $link = $link ? $link : singleton(Link::class);
+        $link = $link ?: singleton(Link::class);
         $link->setAllowedTypes($this->getAllowedTypes());
 
         /** @var $fields FieldList */
@@ -116,13 +116,13 @@ class LinkField extends TextField
      */
     public function doSaveLink($data, Form $form)
     {
-        $link = $this->getLinkObject() ? $this->getLinkObject() : Link::create();
+        $link = $this->getLinkObject() ?: Link::create();
         $form->saveInto($link);
 
         try {
             $link->write();
-        } catch (ValidationException $e) {
-            $form->sessionMessage($e->getMessage(), 'bad');
+        } catch (ValidationException $validationException) {
+            $form->sessionMessage($validationException->getMessage(), 'bad');
 
             return $form->forTemplate();
         }
@@ -158,7 +158,11 @@ class LinkField extends TextField
         }
 
         if (!$this->linkObject) {
-            $id = $this->Value() ? $this->Value() : $requestID;
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
+            $id = $this->Value() ?: $requestID;
 
             if ((int)$id) {
                 $this->linkObject = Link::get()->byID($id);

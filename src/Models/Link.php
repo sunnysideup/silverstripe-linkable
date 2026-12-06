@@ -2,6 +2,7 @@
 
 namespace Sheadawson\Linkable\Models;
 
+use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Assets\File;
 use SilverStripe\Core\Convert;
 use SilverStripe\Forms\CheckboxField;
@@ -11,7 +12,6 @@ use SilverStripe\Forms\TextField;
 use SilverStripe\Forms\TreeDropdownField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBHTMLText;
-use SilverStripe\ORM\ValidationResult;
 use UncleCheese\DisplayLogic\Forms\Wrapper;
 
 /**
@@ -232,7 +232,7 @@ class Link extends DataObject
     /**
      * If the title is empty, set it to getLinkURL()
      */
-    public function onAfterWrite()
+    protected function onAfterWrite()
     {
         parent::onAfterWrite();
 
@@ -496,7 +496,7 @@ class Link extends DataObject
                         $valid = false;
                         $message = _t(
                             'Linkable.VALIDATIONERROR_OBJECT',
-                            "Please select a {value} object to link to", array('value' => $type)
+                            "Please select a {value} object to link to", ['value' => $type]
                         );
                     }
                 }
@@ -508,8 +508,8 @@ class Link extends DataObject
         if ($valid) {
             switch ($type) {
                 case 'URL':
-                    $allowedFirst = array('#', '/');
-                    if (!in_array(substr($this->URL, 0, 1), $allowedFirst) && !filter_var($this->URL, FILTER_VALIDATE_URL)) {
+                    $allowedFirst = ['#', '/'];
+                    if (!in_array(substr($this->URL, 0, 1), $allowedFirst, true) && !filter_var($this->URL, FILTER_VALIDATE_URL)) {
                         $valid = false;
                         $message = _t(
                             'Linkable.VALIDATIONERROR_VALIDURL',
