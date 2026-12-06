@@ -134,7 +134,7 @@ class EmbeddedObjectField extends FormField
 
                 if ($this->object->ThumbURL) {
                     $properties['ThumbImage'] = LiteralField::create(
-                        $this->getName(), '<img src="' . $this->object->ThumbURL . '" />'
+                        $this->getName(), '<img src="' . Convert::raw2att($this->object->ThumbURL) . '" />'
                     );
                 }
             }
@@ -153,7 +153,7 @@ class EmbeddedObjectField extends FormField
      */
     public function saveInto(DataObjectInterface $record)
     {
-        $val = $this->Value();
+        $val = $this->getFormattedValue();
         $field = $this->getName() . 'ID';
 
         if (!strlen($val['sourceurl'] ?? '') && $this->object) {
@@ -173,7 +173,7 @@ class EmbeddedObjectField extends FormField
         $props = array_keys(Config::inst()->get(EmbeddedObject::class, 'db'));
 
         foreach ($props as $prop) {
-            $this->object->$prop = isset($val[strtolower($prop)]) ? $val[strtolower($prop)] : null;
+            $this->object->$prop = $val[strtolower($prop)] ?? null;
         }
 
         $this->object->write();
@@ -205,17 +205,13 @@ class EmbeddedObjectField extends FormField
                 $object->ID = -1;
 
                 return $this->FieldHolder();
-            } else {
-                $this->message = _t(
-                    'EmbeddedObjectField.ERROR', 'Could not look up provided URL: ' . Convert::raw2xml($url)
-                );
-
-                return $this->FieldHolder();
             }
-        } else {
-            $this->object = null;
-
+            $this->message = _t(
+                'EmbeddedObjectField.ERROR', 'Could not look up provided URL: ' . Convert::raw2xml($url)
+            );
             return $this->FieldHolder();
         }
+        $this->object = null;
+        return $this->FieldHolder();
     }
 }
